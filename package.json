@@ -1,0 +1,27 @@
+{
+  "name": "onthe-way",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OnTHEwAY hybrid app (Capacitor)",
+  "scripts": {
+    "serve": "npx serve www",
+    "sync": "cap sync && node scripts/add-permissions.js",
+    "permissions": "node scripts/add-permissions.js",
+    "android": "cap run android",
+    "ios": "cap run ios",
+    "assets": "npx @capacitor/assets generate --iconBackgroundColor '#000000' --splashBackgroundColor '#000000'"
+  },
+  "dependencies": {
+    "@capacitor/core": "latest",
+    "@capacitor/android": "latest",
+    "@capacitor/ios": "latest",
+    "@capacitor/app": "latest",
+    "@capacitor/geolocation": "latest",
+    "@capacitor/share": "latest",
+    "@capacitor/splash-screen": "latest",
+    "@capacitor/status-bar": "latest"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "latest"
+  }
+}

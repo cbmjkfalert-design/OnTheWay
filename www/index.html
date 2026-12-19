@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OnTHEwAY – Find a mechanic fast</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700&family=Orbitron:wght@600;800&display=swap">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f5f7;--card:#fff;--ink:#14181f;--mute:#5d6673;--line:#e2e5ea;--brand:#00a844;--brandink:#fff;--ok:#1f8a4c;--warn:#b7791f;--bad:#c92a2a;--warnbg:#fff4d6;--badbg:#ffe3e3;--okbg:#dff5e7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101319;--card:#1a1f28;--ink:#eef0f4;--mute:#9aa4b2;--line:#2b323d;--brand:#2dff7a;--brandink:#101319;--ok:#4cc27c;--warn:#f0b84a;--bad:#ff6b6b;--warnbg:#3a2f12;--badbg:#3d1a1a;--okbg:#14301f}}
+:root[data-theme="dark"]{--bg:#101319;--card:#1a1f28;--ink:#eef0f4;--mute:#9aa4b2;--line:#2b323d;--brand:#2dff7a;--brandink:#101319;--ok:#4cc27c;--warn:#f0b84a;--bad:#ff6b6b;--warnbg:#3a2f12;--badbg:#3d1a1a;--okbg:#14301f}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:480px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:20px;margin:0;display:flex;align-items:center;gap:8px}
+h1 svg{width:46px;height:30px;flex:none}
+h2{font-size:15px;margin:18px 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sos{background:var(--bad);color:#fff;border:0;border-radius:999px;padding:9px 14px;font-weight:700;text-decoration:none;font-size:14px}
+.banner{border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px;display:none}
+.banner.show{display:block}
+.banner.warn{background:var(--warnbg);color:var(--ink);border:1px solid var(--warn)}
+.banner.bad{background:var(--badbg);color:var(--ink);border:1px solid var(--bad)}
+.banner.ok{background:var(--okbg);color:var(--ink);border:1px solid var(--ok)}
+.card{background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.loc{display:flex;gap:8px;align-items:center}
+.loc input{flex:1;min-width:0;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--brand);color:var(--brandink);border:0;border-radius:10px;padding:11px 14px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;color:var(--ink);font-size:13px}
+.chip span{display:block;font-size:24px}
+.chip[aria-pressed="true"]{border-color:var(--brand);background:var(--bg)}
+.count{text-align:center;padding:18px 10px}
+.count b{display:block;font-size:56px;line-height:1;color:var(--brand)}
+.count small{color:var(--mute)}
+.radius{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.radius button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px}
+.radius button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.m{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.m h3{margin:0;font-size:16px}
+.m p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px}
+.tag.a{background:var(--okbg);color:var(--ok)}.tag.b{background:var(--warnbg);color:var(--warn)}
+.call{background:var(--ok);color:#fff;border-radius:10px;padding:10px 14px;font-weight:700;text-decoration:none;white-space:nowrap}
+.tips li{margin:4px 0}
+.tips{padding-left:18px;margin:6px 0 0}
+details{margin-top:18px}
+summary{color:var(--mute);font-size:14px;cursor:pointer}
+label.t{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}
+.skel{height:64px;border-radius:14px;background:linear-gradient(90deg,var(--line),var(--card),var(--line));background-size:200% 100%;animation:s 1.2s infinite;margin:10px 0}
+@keyframes s{to{background-position:-200% 0}}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center}
+.foot a{flex:1;max-width:230px;text-align:center;text-decoration:none;border-radius:10px;padding:12px;font-weight:700}
+.sample{font-size:12px;color:var(--mute);text-align:center;margin-top:14px}
+.mapcard{padding:10px}
+.mapcard svg{display:block;width:100%;height:auto;border-radius:12px}
+.mapcard .pin{cursor:pointer}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--mute);margin:8px 2px 0;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+#mapInfo{font-size:14px;margin:8px 2px 0;min-height:20px}
+.card.sel{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+/* colour pass */
+.top{background:linear-gradient(135deg,#00a844,#7dffb0);border-radius:16px;padding:12px 14px;color:#fff;box-shadow:0 4px 14px rgba(0,168,68,.35)}
+.top h1{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.top h1 svg{--brand:#fff;--ink:#14181f;--card:#00a844}
+.sos{background:#b4161b;box-shadow:0 0 0 2px #fff}
+h2{color:var(--brand)}
+.chip{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card))}
+.chip[aria-pressed="true"]{background:var(--c);color:#fff;border-color:var(--c);box-shadow:0 3px 10px color-mix(in srgb,var(--c) 50%,transparent)}
+.chip:nth-child(1){--c:#1c7ed6}.chip:nth-child(2){--c:#00a844}.chip:nth-child(3){--c:#e03131}
+.chip:nth-child(4){--c:#2f9e44}.chip:nth-child(5){--c:#7048e8}.chip:nth-child(6){--c:#0c8599}
+.count{background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 20%,var(--card)),var(--card) 70%)}
+.radius button[aria-pressed="true"]{background:var(--brand);color:var(--brandink);border-color:var(--brand)}
+#tipsCard{border-left:5px solid #1c7ed6;background:color-mix(in srgb,#1c7ed6 8%,var(--card))}
+.card.m{border-left:5px solid var(--ok)}
+.card.m:has(.tag.b){border-left-color:var(--warn)}
+.foot a:first-child{background:#1c7ed6!important;color:#fff!important}
+.foot a:last-child{background:var(--ok)!important;color:#fff!important;border:0!important}
+/* black and green theme */
+:root{--ok:#00a844;--warn:#6b6b6b;--bad:#111;--okbg:#d9ffe8;--warnbg:#ececec;--badbg:#e6e6e6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0b;--card:#161616;--line:#2c2c2c;--ok:#2dff7a;--warn:#9a9a9a;--bad:#2dff7a;--okbg:#0c3a20;--warnbg:#2a2a2a;--badbg:#0c2a18}}
+:root[data-theme="dark"]{--bg:#0b0b0b;--card:#161616;--line:#2c2c2c;--ok:#2dff7a;--warn:#9a9a9a;--bad:#2dff7a;--okbg:#0c3a20;--warnbg:#2a2a2a;--badbg:#0c2a18}
+.top{background:linear-gradient(135deg,#000,#262626);border-bottom:3px solid #2dff7a;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.top h1{text-shadow:none}
+.top h1 svg{--brand:#2dff7a;--ink:#fff;--card:#000}
+.sos{background:#2dff7a;color:#000;box-shadow:none}
+h2{color:var(--ink);border-left:4px solid #00a844;padding-left:8px}
+.chip:nth-child(n){--c:#00a844}
+.chip[aria-pressed="true"]{background:#000;color:#2dff7a;border-color:#2dff7a;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.radius button[aria-pressed="true"]{background:#000;color:#2dff7a;border-color:#000}
+#tipsCard{border-left-color:#00a844;background:color-mix(in srgb,#00a844 8%,var(--card))}
+.call{background:#000;color:#2dff7a;border:1px solid #2dff7a}
+.foot a:first-child{background:#000!important;color:#2dff7a!important}
+.foot a:last-child{background:#00a844!important;color:#000!important}
+#map circle[fill="#1c7ed6"]{fill:var(--ink)}
+.legend i[style*="1c7ed6"]{background:var(--ink)!important}
+.pr{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.pr:last-of-type{border-bottom:0}
+.pr b{white-space:nowrap;color:var(--brand)}
+.note{font-size:12px;color:var(--mute);margin:8px 0 0}
+#priceCard{border-left:5px solid #00a844}
+#condCard{border-left:5px solid var(--ink)}
+.cr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:14px;flex-wrap:wrap}
+.cr em{color:var(--mute);font-style:normal;font-size:13px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12px}
+.seg button[aria-pressed="true"]{background:#000;color:#2dff7a;border-color:#2dff7a}
+.m small{color:var(--brand);font-weight:600}
+.menu{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid #2dff7a;background:rgba(255,255,255,.1);color:#fff;font-size:20px;line-height:1;padding:0}
+.top h1{flex:1;margin-left:10px;min-width:0}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:none}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(300px,85vw);background:var(--card);color:var(--ink);z-index:100;transform:translateX(-105%);transition:transform .25s;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px));overflow-y:auto;border-right:3px solid #00a844}
+.drawer.open{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:10px}
+.dh button{background:none;border:0;color:var(--ink);font-size:20px}
+.drawer nav{display:flex;flex-direction:column;gap:6px}
+.drawer nav button,.drawer nav a,.drawer>button{display:block;text-align:left;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;text-decoration:none}
+.drawer h4{margin:18px 0 6px;color:#00a844;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.layers{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.layers button{padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12px}
+.layers button[aria-pressed="true"]{background:#000;color:#2dff7a;border-color:#2dff7a}
+.pl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+.pl:last-of-type{border-bottom:0}
+.pl small{color:var(--mute)}
+.pl a{color:#00a844;font-weight:700;text-decoration:none;white-space:nowrap}
+.m s{color:var(--mute);font-size:12px}
+.act{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.trk{background:var(--bg);color:var(--ink);border:1px solid #00a844;border-radius:10px;padding:8px 10px;font-weight:700;font-size:13px}
+#trackCard{border-left:5px solid #00a844}
+.big{font-size:40px;font-weight:800;color:var(--brand);margin:6px 0;line-height:1.1}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;width:0;background:#00a844}
+.row{display:flex;gap:8px;margin-top:10px}
+.row .call,.row .btn{flex:1;text-align:center}
+.pr a{color:var(--brand);font-weight:700;text-decoration:none}
+#acctCard{border-left:5px solid var(--ink)}
+#bg{position:fixed;inset:0;z-index:0;background:var(--bg)}
+#bg svg{display:block;width:100%;height:100%;overflow:visible}
+#bg .pin{cursor:pointer}
+.app{position:relative;z-index:1;pointer-events:none}
+.app>*{pointer-events:auto}
+.zoomctl{position:fixed;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;flex-direction:column;gap:6px}
+.zoomctl button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 45%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink);font-size:22px;font-weight:700;line-height:1;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+/* floating glass look */
+/* stylish fonts: Orbitron for titles and numbers, Exo 2 for text */
+body,input,button{font-family:'Exo 2',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+h1,h2,.count b,.big,.dh b{font-family:'Orbitron','Exo 2',system-ui,sans-serif}
+h1{font-size:18px;font-weight:800;letter-spacing:.04em}
+h2{font-size:12px;font-weight:600;letter-spacing:.12em}
+.count b{font-weight:800}
+.big{font-weight:800}
+.sos,.chip,.btn,.call{font-weight:700;letter-spacing:.02em}
+:root{--sea:#cfe6f2;--land:#f1f3ee;--coast:#5d8a73;--bord:#7d9a8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sea:#03121b;--land:#0d1a14;--coast:#2dff7a;--bord:#1f7a45}}
+:root[data-theme="dark"]{--sea:#03121b;--land:#0d1a14;--coast:#2dff7a;--bord:#1f7a45}
+.menu{border-radius:50%;width:42px;height:42px;font-size:22px;background-size:cover;background-position:center;overflow:hidden}
+.avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;width:46px;height:46px;background:#000 center/cover;border:2px solid #2dff7a;color:#fff;font-size:22px;flex:none;box-shadow:0 0 10px rgba(45,255,122,.5)}
+#avatarMid{width:64px;height:64px;font-size:30px}
+.who{display:flex;gap:10px;align-items:center}
+.who b{display:block}.who small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+.prof{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+#acctCard{margin:0}
+#permCard{position:fixed;top:calc(88px + env(safe-area-inset-top,0px));right:10px;width:min(290px,78vw);z-index:60;margin:0;border-left:5px solid #2dff7a;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:slideIn .35s ease-out}
+#permCard b{display:block;padding-right:22px}
+#permCard .x{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--mute);font-size:16px;padding:4px}
+@keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:none;opacity:1}}
+#mapBox{position:relative;height:300px;margin:6px 0;border-radius:14px;overflow:hidden;touch-action:none;background:var(--sea);border:1px solid color-mix(in srgb,#2dff7a 30%,var(--line))}
+#mapBox svg{display:block;width:100%;height:100%}
+#mapBox .pin{cursor:pointer}
+#mapBox .zoomctl{position:absolute;right:8px;bottom:8px;top:auto;z-index:2}
+#mapBox .zoomctl button{width:38px;height:38px;font-size:18px}
+/* luminous glow */
+.count b{text-shadow:0 0 18px rgba(45,255,122,.55)}
+.top{box-shadow:0 4px 26px rgba(45,255,122,.38)}
+.sos{box-shadow:0 0 14px rgba(45,255,122,.75)}
+.chip[aria-pressed="true"],.seg button[aria-pressed="true"],.layers button[aria-pressed="true"],.radius button[aria-pressed="true"]{box-shadow:0 0 12px rgba(45,255,122,.6)}
+#bg .pin circle,#bg .pin rect{filter:drop-shadow(0 0 5px rgba(45,255,122,.85))}
+.drawer{border-color:rgba(45,255,122,.45)}
+.card{border-color:color-mix(in srgb,#2dff7a 22%,var(--line))}
+
+.card{background:color-mix(in srgb,var(--card) 42%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.count{background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 22%,transparent),color-mix(in srgb,var(--card) 42%,transparent) 70%)}
+.foot{background:color-mix(in srgb,var(--card) 45%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.scrim{background:rgba(0,0,0,.18)}
+.drawer{top:calc(10px + env(safe-area-inset-top,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;padding:16px;border-radius:22px;background:color-mix(in srgb,var(--card) 30%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);box-shadow:0 14px 44px rgba(0,0,0,.4);transform:translateX(calc(-100% - 24px))}
+.drawer.open{transform:none}
+.drawer nav button,.drawer nav a{background:color-mix(in srgb,var(--card) 22%,transparent);border-color:color-mix(in srgb,var(--ink) 16%,transparent)}
+.chip{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.seg button,.layers button,.radius button,.trk{background:color-mix(in srgb,var(--card) 30%,transparent)}
+.loc input{background:color-mix(in srgb,var(--bg) 40%,transparent)}
+#discCard{border-left:5px solid #00a844;background:color-mix(in srgb,#00a844 10%,var(--card))}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><button id="menuBtn" class="menu" type="button" aria-label="Open menu and profile">👤</button><h1><svg viewBox="0 0 64 40" role="img" aria-label="Tow truck logo"><path d="M10 24 L28 6" style="stroke:var(--brand)" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M28 6 V17" style="stroke:var(--ink)" stroke-width="2" fill="none"/><path d="M28 17 q0 5 -4 4" style="stroke:var(--ink)" stroke-width="2" stroke-linecap="round" fill="none"/><rect x="3" y="23" width="57" height="9" rx="2" style="fill:var(--brand)"/><path d="M38 23 V11 h11 l9 9 v3 z" style="fill:var(--brand)"/><path d="M42 14 h6 l5 5 h-11 z" style="fill:var(--card)"/><circle cx="16" cy="32" r="6" style="fill:var(--ink)"/><circle cx="16" cy="32" r="2.5" style="fill:var(--card)"/><circle cx="48" cy="32" r="6" style="fill:var(--ink)"/><circle cx="48" cy="32" r="2.5" style="fill:var(--card)"/></svg>OnTHEwAY</h1><a class="sos" href="tel:112">🆘 112</a></div>
+
+  <div id="bNet" class="banner warn" role="status"></div>
+  <div id="bMsg" class="banner" role="status"></div>
+  <div id="permCard" class="card" style="display:none"></div>
+
+  <div class="card">
+    <div class="loc">
+      <input id="place" placeholder="Where are you? (road, estate, town, landmark)" aria-label="Your location">
+      <button class="btn ghost" id="gps" type="button">📍 Use GPS</button>
+    </div>
+    <div id="locState" style="font-size:13px;color:var(--mute);margin-top:8px">Location not set yet.</div>
+  </div>
+
+  <h2>What’s the problem?</h2>
+  <div class="loc" style="margin-bottom:6px"><input id="probIn" placeholder="Search the problem, e.g. flat tyre or engine smoking" aria-label="Describe the problem"><button class="btn" id="probGo" type="button">Search</button></div>
+  <p class="note" id="probMsg" style="margin:0 0 10px"></p>
+  <div class="chips" id="chips"></div>
+  <div id="discCard" class="card"></div>
+
+  <div class="card mapcard" id="mapCard"><div class="layers" id="layers"></div>
+    <div id="mapBox"><svg id="map2" viewBox="0 0 320 320" role="img" aria-label="Interactive map of East Africa and nearby mechanics"></svg>
+      <div class="zoomctl"><button id="zin" type="button" aria-label="Zoom in">+</button><button id="zout" type="button" aria-label="Zoom out">−</button><button id="zreg" type="button" aria-label="Show East Africa">🌍</button><button id="zreset" type="button" aria-label="Reset map view">⟲</button></div></div>
+    <div class="legend"><span><i style="background:#1c7ed6"></i>You</span><span><i style="background:var(--ok)"></i>Available</span><span><i style="background:var(--warn)"></i>Busy</span><span>⛽ Gas</span><span>🔧 Repair shop</span><span>Drag to move, tap a pin for details</span></div>
+    <div id="mapInfo"></div>
+  </div>
+  <div class="card count" id="countCard">
+    <small>Mechanics available now</small>
+    <b id="n">–</b>
+    <small id="sub">Pick your problem to search</small>
+    <div class="radius" id="radius"></div>
+  </div>
+
+  <div id="trackCard" class="card" style="display:none"></div>
+  <div id="placesCard" class="card"></div>
+  
+  <div id="tipsCard" class="card" style="display:none"></div>
+  <div id="priceCard" class="card" style="display:none"></div>
+  <div id="list"></div>
+
+  <details>
+    <summary>Demo controls (failures, discounts)</summary>
+    <div class="card">
+      <label class="t"><input type="checkbox" id="simGps"> GPS denied or times out</label>
+      <label class="t"><input type="checkbox" id="simSrv"> Server unavailable</label>
+      <label class="t"><input type="checkbox" id="simEmpty"> Nobody nearby</label>
+      <label class="t"><input type="checkbox" id="simHol"> Pretend it is the festive season</label>
+      <label class="t">Times used: <input type="number" id="simUses" min="0" max="50" placeholder="auto" style="width:80px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></label>
+      <p style="font-size:13px;color:var(--mute);margin:6px 0 0">Turn off your connection to test offline mode too. Then tap Search again.</p>
+    </div>
+  </details>
+  <p class="sample">Prototype with sample data for Kenya. Prices are in Kenyan shillings (KSh). A live version would connect to a registered mechanic directory.</p>
+</div>
+
+<div id="scrim" class="scrim"></div>
+<aside id="drawer" class="drawer" aria-label="Menu">
+  <div class="dh"><div class="who"><span class="avatar" id="avatarBig">👤</span><div><b id="whoName">Guest</b><small id="whoSub">Not signed in</small></div></div><button id="closeMenu" type="button" aria-label="Close menu">✕</button></div>
+  <div id="menuView">
+    <nav>
+      <button data-go="top" type="button">🏠 Find a mechanic</button>
+      <button data-go="map" type="button">🗺️ Map and nearby places</button>
+      <button data-go="loc" type="button">📍 Location access</button>
+      <button data-go="acct" id="acctBtn" type="button">👤 Create account</button>
+      <a href="tel:112">🆘 Emergency 112</a>
+      <a href="tel:999">🚓 Police and ambulance 999</a>
+      <button data-go="share" type="button">📤 Share my location</button>
+    </nav>
+    <h4>Map layers</h4>
+    <label class="t"><input type="checkbox" data-layer="mech" checked> Mechanics</label>
+    <label class="t"><input type="checkbox" data-layer="gas" checked> ⛽ Gas stations</label>
+    <label class="t"><input type="checkbox" data-layer="shop" checked> 🔧 Repair shops</label>
+    <h4>Display</h4>
+    <nav><button data-go="theme" type="button">🌓 Switch light or dark</button></nav>
+  </div>
+  <div id="acctView" style="display:none">
+    <button class="btn ghost" type="button" data-go="back" style="width:100%;margin-bottom:8px">← Back to menu</button>
+    <div id="acctCard" class="card"></div>
+  </div>
+</aside>
+<div class="foot">
+  <a href="#" id="share" style="background:var(--brand);color:var(--brandink)">📤 Share my location</a>
+  <a href="tel:112" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">📞 Call for help</a>
+</div>
+
+<script>
+// ---- Hybrid shim: inside the Capacitor shell use native plugins, elsewhere use web APIs ----
+(function(){
+  const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;
+  const P=C.Plugins||{},G=P.Geolocation,S=P.Share;
+  if(G){const geo={getCurrentPosition(ok,err,opt){
+      G.requestPermissions().then(()=>G.getCurrentPosition({enableHighAccuracy:true,timeout:(opt&&opt.timeout)||8000,maximumAge:(opt&&opt.maximumAge)||0}))
+       .then(ok).catch(e=>err({code:/denied|permission/i.test(String(e&&e.message))?1:3,message:String(e&&e.message)}))}};
+    try{Object.defineProperty(navigator,'geolocation',{value:geo,configurable:true})}catch(e){}}
+  if(S){try{Object.defineProperty(navigator,'share',{value:o=>S.share({text:o.text,title:o.title}),configurable:true})}catch(e){}}
+})();
+const PROBS=[
+ {k:'tyre',i:'🛞',t:'Flat tyre',tips:['Switch on hazard lights and slow down gradually.','Park on firm, level ground away from traffic.','Everyone out and behind a barrier if it is safe.']},
+ {k:'battery',i:'🔋',t:'Dead battery',tips:['Hazards on. Try the horn or lights to check for power.','Do not jump-start if the battery is leaking or swollen.']},
+ {k:'overheat',i:'🌡️',t:'Overheating',tips:['Pull over and switch off the engine.','Never open the radiator cap while hot.','Wait 30 minutes before checking coolant.']},
+ {k:'fuel',i:'⛽',t:'Out of fuel',tips:['Hazards on and coast to a safe spot.','Stay in the car with your seatbelt on if on a busy road.']},
+ {k:'start',i:'🔑',t:'Won’t start',tips:['Check gear is in Park or neutral and your foot is on the brake.','Avoid repeated cranking, as it drains the battery.']},
+ {k:'other',i:'🛠️',t:'Other / not sure',tips:['Hazards on, get to a safe place, and describe any noises or warning lights to the mechanic.']}
+];
+const SHOPS=[
+ ['Swift Auto Care',1.2,['general','tyre','battery'],'a'],['Mwangi Garage',2.1,['general','overheat','start'],'a'],
+ ['QuickFix Mobile Mechanics',2.8,['tyre','battery','fuel','other'],'a'],['Highway Tyre Hub',3.4,['tyre'],'b'],
+ ['Prime Motors Workshop',4.6,['general','overheat','start','other'],'a'],['Volt Auto Electric',5.2,['battery','start'],'a'],
+ ['RoadRescue 24/7',6.8,['tyre','battery','fuel','overheat','start','other'],'a'],['Okello & Sons Garage',8.9,['general','start','overheat'],'b'],
+ ['Allied Motor Clinic',11.5,['general','other','battery'],'a'],['TowTruck Express',14.2,['fuel','tyre','other'],'a'],
+ ['Rift Valley Auto Works',19,['general','overheat','start'],'a'],['Trusty Wrench Mobile',27,['tyre','battery','fuel','other'],'a']
+];
+const PRICES={
+ tyre:[['Puncture repair',300,800],['Spare wheel fitting',500,1200],['New tyre, supplied and fitted',6000,20000]],
+ battery:[['Jump-start',500,1500],['Battery test',300,600],['New battery, supplied and fitted',7000,18000]],
+ overheat:[['Coolant top-up and check',500,1500],['Hose or thermostat replacement',2500,7000],['Radiator repair or replacement',5000,25000]],
+ fuel:[['Fuel delivery (labour only)',1000,2000],['Tow to nearest fuel station',3000,8000]],
+ start:[['Diagnosis (starter, ignition, fuel)',1000,2500],['Spark plugs or ignition parts',2000,6000],['Starter motor replacement',6000,15000]],
+ other:[['Diagnostic scan',1000,3000],['Mobile mechanic call-out',1000,2500],['Towing within the city',3000,10000]]};
+const kes=n=>n.toLocaleString('en-US');
+const WX={clear:[0,1,'Clear'],rain:[.1,1.2,'Rain'],storm:[.25,1.5,'Storm']};
+const TR={light:[0,1,'Light'],moderate:[.1,1.4,'Moderate'],heavy:[.2,2,'Heavy']};
+const isNight=()=>{const h=new Date().getHours();return h>=22||h<5};
+const surcharge=()=>WX[state.weather][0]+TR[state.traffic][0]+(isNight()?.2:0);
+const feeRaw=km=>Math.round((500+km*60)*(1+surcharge())/50)*50;
+const fee=km=>kes(Math.round(feeRaw(km)*(1-discounts().total)/50)*50);
+const disc=n=>Math.round(n*(1-discounts().total)/10)*10;
+const EASTER=['2026-04-03','2026-04-04','2026-04-05','2026-04-06','2027-03-26','2027-03-27','2027-03-28','2027-03-29','2028-04-14','2028-04-15','2028-04-16','2028-04-17'];
+const PUBLIC={'06-01':'Madaraka Day','10-20':'Mashujaa Day','12-12':'Jamhuri Day'};
+function holiday(){
+  if($('simHol').checked)return{name:'Festive season',pct:.1};
+  const d=new Date(),mm=d.getMonth()+1,dd=d.getDate(),key=String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0'),iso=d.getFullYear()+'-'+key;
+  if((mm===12&&dd>=15)||(mm===1&&dd<=5))return{name:'Festive season',pct:.1};
+  if(EASTER.includes(iso))return{name:'Easter weekend',pct:.1};
+  if(PUBLIC[key])return{name:PUBLIC[key],pct:.05};
+  return null;
+}
+const usesNow=()=>$('simUses').value!==''?Math.max(0,+$('simUses').value):uses;
+function loyalty(){const u=usesNow();return u>=10?{name:'Loyal driver (10+ uses)',pct:.15}:u>=6?{name:'Regular (6+ uses)',pct:.1}:u>=3?{name:'Returning (3+ uses)',pct:.05}:null}
+function discounts(){if(!acct)return{list:[],total:0};const a=[];if(usesNow()===0)a.push({name:'First-time use',pct:.2});const l=loyalty();if(l)a.push(l);const h=holiday();if(h)a.push(h);return{list:a,total:Math.min(.3,a.reduce((s,x)=>s+x.pct,0))}}
+function drawDisc(){
+  if(!acct){$('discCard').innerHTML='<b>🎁 Discounts</b><p class=note>Open the menu at the top left and create an account with your phone number to unlock 20% off your first use, loyalty discounts and holiday offers.</p>';return}
+  const D=discounts(),u=usesNow(),pct=x=>Math.round(x*100);
+  const tier=u<3?[3-u,5]:u<6?[6-u,10]:u<10?[10-u,15]:null;
+  $('discCard').innerHTML=(D.list.length?'<b>🎉 You get '+pct(D.total)+'% off right now</b>'+D.list.map(x=>'<div class=pr><span>'+x.name+'</span><b>-'+pct(x.pct)+'%</b></div>').join(''):'<b>🎁 Discounts</b><p class=note>No discount active right now.</p>')
+   +'<p class=note>Mechanic calls made through the app: '+u+'. '+(u===0?'The 20% first-time offer ends after your first call. ':'')+(tier?'Make '+tier[0]+' more call'+(tier[0]>1?'s':'')+' to unlock a '+tier[1]+'% loyalty discount.':'You are on the top loyalty tier.')+'</p><p class=note>Holiday discounts: festive season 15 Dec to 5 Jan (10%), Easter weekend (10%), Madaraka, Mashujaa and Jamhuri days (5%). Discounts add up to a maximum of 30% and apply to call-out fees and repair prices.</p>';
+}
+const etaOf=m=>Math.round(m.eta*WX[state.weather][1]*TR[state.traffic][1]);
+const why=()=>{const a=[];if(WX[state.weather][0])a.push(WX[state.weather][2].toLowerCase());if(TR[state.traffic][0])a.push(TR[state.traffic][2].toLowerCase()+' traffic');if(isNight())a.push('night rate');return a};
+function drawCond(){
+  const seg=(key,tbl)=>Object.keys(tbl).map(k=>'<button type=button aria-pressed='+(state[key]===k)+' data-c='+key+':'+k+'>'+tbl[k][2]+(tbl[k][0]?' +'+Math.round(tbl[k][0]*100)+'%':'')+'</button>').join('');
+  $('condCard').innerHTML='<b>Conditions that affect price</b><div class=cr><span>🌦️ Weather</span><div class=seg>'+seg('weather',WX)+'</div></div><div class=cr><span>🚦 Traffic</span><div class=seg>'+seg('traffic',TR)+'</div></div><div class=cr><span>🌙 Time</span><em>'+(isNight()?'Night rate +20% (10pm to 5am)':'Daytime, no extra charge')+'</em></div><p class=note>Each call-out fee is KSh 500 plus KSh 60 per km, then adjusted for the conditions above. Bad weather and heavy traffic also slow arrival times.</p>';
+}
+const RADII=[5,10,25,50];
+let state={prob:null,radius:5,loc:null,busy:false,weather:'clear',traffic:'light',layers:{mech:true,gas:true,shop:true}};
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+function banner(el,cls,txt){el.className='banner show '+cls;el.textContent=txt}
+function clearBanner(el){el.className='banner';el.textContent=''}
+function netCheck(){if(!navigator.onLine)banner($('bNet'),'warn','You are offline. Showing saved results if available. Calling still works without data.');else clearBanner($('bNet'))}
+addEventListener('online',netCheck);addEventListener('offline',netCheck);
+
+// Problem chips
+PROBS.forEach(p=>{const b=document.createElement('button');b.className='chip';b.type='button';b.setAttribute('aria-pressed','false');
+ b.innerHTML='<span>'+p.i+'</span>'+p.t;b.onclick=()=>{state.prob=p.k;[...$('chips').children].forEach(c=>c.setAttribute('aria-pressed',c===b));search()};$('chips').appendChild(b)});
+// Radius buttons
+function drawRadius(){$('radius').innerHTML='';RADII.forEach(r=>{const b=document.createElement('button');b.type='button';b.textContent=r+' km';b.setAttribute('aria-pressed',r===state.radius);b.onclick=()=>{state.radius=r;drawRadius();if(state.prob)search(true);else drawMap(mapRes)};$('radius').appendChild(b)})}
+drawRadius();
+
+// Location: GPS with timeout, then manual fallback
+function setLoc(loc,label){state.loc=loc;store.set('loc',{loc,label});$('locState').textContent='📍 '+label;if(state.prob)search()}
+$('gps').onclick=()=>{
+  $('locState').textContent='Finding you…';
+  const fail=why=>{permDismissed=false;drawPerm();banner($('bMsg'),'warn',why+' Type your road or area above instead, then tap a problem. You can still call 112 any time.');$('locState').textContent='GPS unavailable. Enter location manually.';$('place').focus()};
+  if($('simGps').checked||!navigator.geolocation)return setTimeout(()=>fail('We couldn’t get your GPS location.'),400);
+  navigator.geolocation.getCurrentPosition(p=>{drawPerm();clearBanner($('bMsg'));setLoc({lat:p.coords.latitude,lng:p.coords.longitude},'GPS location found (±'+Math.round(p.coords.accuracy)+' m)')},
+   e=>fail(e.code===1?'Location permission is off.':'GPS timed out.'),{timeout:8000,maximumAge:60000,enableHighAccuracy:true});
+};
+$('place').addEventListener('change',()=>{const v=$('place').value.trim();if(v){clearBanner($('bMsg'));setLoc({text:v},v)}});
+$('share').onclick=e=>{e.preventDefault();const L=state.loc&&state.loc.lat?'https://maps.google.com/?q='+state.loc.lat+','+state.loc.lng:(state.loc?state.loc.text:'my location');
+  const msg='I have car trouble. My location: '+L;
+  if(navigator.share)navigator.share({text:msg}).catch(()=>{});else window.location.href='sms:?body='+encodeURIComponent(msg)};
+
+// Simulated backend
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function api(prob,radius){
+  await delay(700);
+  if(!navigator.onLine||$('simSrv').checked)throw new Error('net');
+  if($('simEmpty').checked)return [];
+  return SHOPS.filter(s=>s[1]<=radius&&(s[2].includes(prob)||s[2].includes('general'))).map(s=>({name:s[0],km:s[1],eta:Math.max(8,Math.round(s[1]*3.5+6)),bear:Math.abs(hash(s[0]))%360,spec:s[2],status:s[3],phone:'+254700'+String(100000+Math.abs(hash(s[0]))%899999)}));
+}
+function hash(s){let h=0;for(const c of s)h=(h<<5)-h+c.charCodeAt(0)|0;return h}
+async function withRetry(fn,n=3){let err;for(let i=0;i<n;i++){try{return await fn()}catch(e){err=e;await delay(400*(i+1))}}throw err}
+
+async function search(keep){
+  if(!state.prob||state.busy)return;
+  if(!state.loc){banner($('bMsg'),'warn','Tell us where you are first: tap Use GPS or type a location.');$('place').focus();return}
+  state.busy=true;clearBanner($('bMsg'));
+  $('list').innerHTML='<div class="skel"></div><div class="skel"></div>';
+  $('n').textContent='…';$('sub').textContent='Searching…';
+  const p=PROBS.find(x=>x.k===state.prob);
+  $('tipsCard').style.display='block';
+  $('tipsCard').innerHTML='<b>While you wait: '+p.t+'</b><ul class="tips">'+p.tips.map(t=>'<li>'+t+'</li>').join('')+'</ul>';
+  $('priceCard').style.display='block';
+  $('priceCard').innerHTML='<b>Typical prices \u00b7 '+p.t+'</b>'+PRICES[state.prob].map(r=>'<div class=pr><span>'+r[0]+'</span><b>KSh '+kes(disc(r[1]))+'\u2013'+kes(disc(r[2]))+'</b></div>').join('')+''+(discounts().total?'<p class=note><b>'+Math.round(discounts().total*100)+'% discount applied</b> to the prices above.</p>':'')+'<p class=note>Sample estimates in Kenyan shillings. Parts may cost extra. Agree the price before work starts.</p>';
+  let res,cached=false,expanded=false;
+  try{
+    res=await withRetry(()=>api(state.prob,state.radius));
+    // Auto-expand if nobody available
+    let i=RADII.indexOf(state.radius);
+    while(res.filter(m=>m.status==='a').length===0&&i<RADII.length-1){i++;res=await withRetry(()=>api(state.prob,RADII[i]));state.radius=RADII[i];expanded=true}
+    if(expanded)drawRadius();
+    store.set('cache:'+state.prob,{res,t:Date.now()});
+  }catch(e){
+    const c=store.get('cache:'+state.prob);
+    if(c){res=c.res;cached=true;banner($('bNet'),'warn','Can’t reach the server. Showing results saved '+Math.max(1,Math.round((Date.now()-c.t)/60000))+' min ago. Availability may have changed, so call to confirm.')}
+    else res=null;
+  }
+  state.busy=false;render(res,cached,expanded);if(!keep&&res)setZoom(1);
+}
+function render(res,cached,expanded){
+  const L=$('list');L.innerHTML='';sel=-1;lastRes=res;lastCached=cached;drawMap(null);
+  if(res===null){ $('n').textContent='?';$('sub').textContent='Search unavailable';
+    banner($('bMsg'),'bad','We can’t load mechanics right now. Try again, call 112, or call a roadside assistance number from your insurer or vehicle manual.');
+    L.innerHTML='<div class="card"><button class="btn" style="width:100%" id="retry">🔄 Try again</button></div>';$('retry').onclick=()=>search();return}
+  const av=res.filter(m=>m.status==='a');
+  $('n').textContent=av.length;
+  $('sub').textContent=av.length?'within '+state.radius+' km · '+res.length+' listed in total':'none free within '+state.radius+' km';
+  if(!cached)netCheck();
+  if(expanded)banner($('bMsg'),'ok','No one was free close by, so we widened the search to '+state.radius+' km.');
+  if(!res.length){banner($('bMsg'),'warn','No mechanics found here. Call 112 or a tow service, and share your location with a friend or family member.');
+    L.innerHTML='<div class="card"><a class="call" href="tel:112" style="display:block;text-align:center">📞 Call 112</a></div>';return}
+  res.sort((a,b)=>(a.status===b.status?a.km-b.km:a.status==='a'?-1:1));
+  drawMap(res);
+  res.forEach((m,idx)=>{const d=document.createElement('div');d.className='card m';d.id='m'+idx;d.onclick=()=>selectPin(idx);
+    d.innerHTML='<div><h3>'+(idx+1)+'. '+m.name+'</h3><p>'+m.km+' km · ~'+etaOf(m)+' min away<br>Call-out about KSh '+fee(m.km)+(discounts().total?' <s>'+kes(feeRaw(m.km))+'</s>':'')+(why().length?' <small>('+why().join(', ')+')</small>':'')+'<br>📞 '+fmtPhone(m.phone)+'</p><span class="tag '+m.status+'">'+(m.status==='a'?'Available now':'Busy, may be delayed')+'</span></div><div class=act><a class="call" href="tel:'+m.phone+'">📞 Call</a><button class=trk type=button data-t='+idx+'>📍 Track</button></div>';L.appendChild(d)});
+}
+// Map (drawn as SVG: distance from you = distance on map, direction is illustrative in this sample)
+let mapRes=[],sel=-1,selP=-1,lastRes=null,lastCached=false,trk=null;
+// ---- East Africa base map: simplified outlines from approximate coordinates (lon,lat) ----
+const pts=t=>t.trim().split(/\s+/).map(q=>q.split(',').map(Number));
+const LAND=pts('10,26 36.9,22 37.2,19.6 37.3,19.1 38.5,18 39.45,15.6 41.2,14.6 42.7,13 43.3,12.6 43.15,11.6 44,10.9 45,10.4 47,11.1 49.15,11.3 51.27,11.83 51.1,10.7 51.4,10.43 50.8,9 49.8,8 48.5,5.35 47.9,4 46.5,3 45.3,2.05 44,1.2 42.5,-0.37 41.56,-1.68 40.9,-2.27 40.12,-3.22 39.67,-4.05 39.1,-5.07 38.97,-5.4 39.28,-6.8 39.3,-7.8 39.5,-8.9 40.18,-10.27 40.43,-10.47 40.4,-11.4 40.55,-12.97 40.75,-15 39.9,-16.23 36.9,-17.9 36.45,-18.6 34.9,-19.8 33,-25 10,-25');
+const ARAB=pts('43.3,12.6 45,12.8 47,13.6 49.1,14.5 52.2,15.9 54,17 62,17 62,32 38,32 39.2,21.5 42.55,16.9 42.95,14.8 43.25,13.3');
+const MADA=pts('49.3,-12.3 50.2,-15.2 49.45,-17.95 48.5,-22 47.1,-25.1 45.15,-25.6 44,-24 43.7,-21.5 44.3,-20.3 44.3,-18 46.3,-15.7 47.9,-14');
+const LAKES=['31.75,-0.9 32,0 32.9,0.35 33.9,0.1 34,-0.3 34.75,-0.35 34.2,-0.6 33.9,-0.95 33.9,-1.9 33.4,-2.6 32.9,-2.7 32,-2.5 31.8,-1.7','29.3,-3.35 29.1,-5 29.7,-6.6 30.5,-8.2 31,-8.6 31.2,-8.4 30.8,-8 30,-6.5 29.6,-4.8 29.4,-3.6','34.1,-9.5 34.6,-11.5 34.9,-13.6 35.2,-14 34.8,-14 34.5,-12 34,-10','35.95,4.45 36.4,4.1 36.6,3.5 36.2,2.6 36.05,3.2 35.9,3.9'].map(pts);
+const BORD=['33.93,0 34.1,0.5 34.5,1.1 34.97,1.65 35,2.5 34.5,3.3 34,4.2','34,4.2 35,4.6 35.9,4.6 36,4.45 36.9,4.45 38,3.6 39,3.5 39.8,3.9 40.8,4.2 41.9,3.98','41.9,3.98 41,3 41,-0.9 41.56,-1.68','33.93,-1 34.5,-1.2 35,-1.45 35.8,-2.2 36,-2.45 37,-3.05 37.65,-3.4 38.4,-4 39.2,-4.68','29.6,-1.4 30.5,-1.05 31.8,-1 33.93,-1','29.6,-1.4 29.6,-0.8 29.85,-0.1 30.4,0.9 31,1.5 31.3,2.2 30.85,3.5 31.8,3.8 33,3.9 34,4.2','29,-2 29.4,-1.5 29.7,-1.35 30.5,-1.05 30.9,-1.5 30.85,-2.35 30.5,-2.4 29.95,-2.3 29.2,-2.4 29,-2','29,-2.8 29.45,-2.8 30.45,-2.4 30.55,-3.3 30,-4.2 29.4,-4.45 29.35,-3.5','30.9,-8.3 31.5,-8.9 32.9,-9.4 33.7,-9.6 34.6,-11.5 36,-11.6 38,-11.3 39.2,-10.85 40.43,-10.47','43,11 44,9.7 46,8 47.95,8 46.5,6.5 45,5 44,4.95 42.5,4.2 41.9,3.98','34,4.2 34.1,5.5 34.5,6.5 35.2,7.9 34.9,8.5 34.1,9.4 34.1,10.8 35,11.5 36,12.7 36.5,13.8 36.5,14.3','36.5,14.3 37.9,14.9 38.5,14.2 39.8,14.5 41,13.9 42.4,12.5 42.8,11.8 43,11'].map(pts);
+const CTRY=[['KENYA',37.8,0.6],['UGANDA',32.4,1.5],['TANZANIA',34.8,-6.2],['ETHIOPIA',39.5,8],['SOMALIA',46.5,5.5],['SOUTH SUDAN',30.5,7],['DR CONGO',25.5,-2.5],['ZAMBIA',27,-12.5],['MOZAMBIQUE',37,-14.5],['YEMEN',47,16.5],['ERITREA',38.8,15.6],['INDIAN OCEAN',46,-7],['LAKE VICTORIA',33,-1.6]];
+const CITIES=[['Nairobi',36.817,-1.286],['Mombasa',39.668,-4.043],['Kisumu',34.768,-0.092],['Nakuru',36.08,-0.303],['Eldoret',35.27,0.514],['Kampala',32.582,0.347],['Dar es Salaam',39.208,-6.792],['Dodoma',35.752,-6.163],['Arusha',36.683,-3.387],['Mwanza',32.9,-2.517],['Kigali',30.062,-1.944],['Bujumbura',29.361,-3.383],['Addis Ababa',38.74,9.03],['Mogadishu',45.318,2.047],['Juba',31.571,4.859],['Djibouti',43.145,11.589]];
+function userLL(){const l=state.loc;if(l&&l.lat!=null)return[l.lng,l.lat];if(l&&l.text){const t=l.text.toLowerCase(),c=CITIES.find(c=>t.includes(c[0].toLowerCase()));if(c)return[c[1],c[2]]}return[36.817,-1.286]}
+function baseMap(R,C,maxKm){
+  const lo=userLL()[0],la=userLL()[1],s=R/maxKm,kx=111.32*Math.cos(la*Math.PI/180)*s,ky=110.57*s,k=.85/zoom;
+  const P=g=>[Math.round(C+(g[0]-lo)*kx),Math.round(C-(g[1]-la)*ky)];
+  const d=(a,close)=>'M'+a.map(g=>P(g).join(' ')).join('L')+(close?'Z':'');
+  const ns='vector-effect:non-scaling-stroke;';
+  let h='<rect x="-1e8" y="-1e8" width="2e8" height="2e8" style="fill:var(--sea)"/>';
+  h+='<g style="fill:var(--land);stroke:var(--coast);stroke-width:1.3;'+ns+'">'+[LAND,ARAB,MADA].map(a=>'<path d="'+d(a,1)+'"/>').join('')+'</g>';
+  h+='<g style="fill:var(--sea);stroke:var(--coast);stroke-width:1;'+ns+'">'+LAKES.map(a=>'<path d="'+d(a,1)+'"/>').join('')+'</g>';
+  h+='<g style="fill:none;stroke:var(--bord);stroke-width:1;stroke-dasharray:5 4;'+ns+'">'+BORD.map(a=>'<path d="'+d(a,0)+'"/>').join('')+'</g>';
+  if(zoom<.08)h+=CTRY.map(c=>{const p=P([c[1],c[2]]);return '<text x="'+p[0]+'" y="'+p[1]+'" text-anchor="middle" font-size="'+(12*k)+'" letter-spacing="'+(2*k)+'" style="fill:var(--mute);opacity:.8">'+c[0]+'</text>'}).join('');
+  h+=CITIES.map(c=>{const p=P([c[1],c[2]]);if(Math.hypot((c[1]-lo)*kx,(c[2]-la)*ky)/s<2)return '';return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(2.6*k)+'" style="fill:var(--ink)"/><text x="'+(p[0]+4*k)+'" y="'+(p[1]+3*k)+'" font-size="'+(10*k)+'" style="fill:var(--ink)">'+c[0]+'</text>'}).join('');
+  return h;
+}
+
+function drawMap(res){
+  mapRes=res||[];
+  const R=128,C=160,maxKm=Math.max(state.radius,...mapRes.map(m=>m.km));
+  const uk=Math.max(1,.85/zoom);
+  let h=baseMap(R,C,maxKm);
+  [1,.5].forEach(f=>{h+='<circle cx="160" cy="160" r="'+(R*f)+'" fill="none" style="stroke:var(--mute)" stroke-dasharray="4 4" opacity=".6"/><text x="160" y="'+(160-R*f-3)+'" text-anchor="middle" font-size="10" style="fill:var(--mute)">'+(Math.round(maxKm*f*10)/10)+' km</text>'});
+  PLACES.forEach((p,j)=>{if(!state.prob||!state.layers[p.type]||p.km>maxKm)return;
+    const a=p.bear*Math.PI/180,r=Math.max(22,p.km/maxKm*R),x=C+r*Math.sin(a),y=C-r*Math.cos(a),on=j===selP,s=on?'#fff':'#2dff7a',w=on?3:2;
+    h+=p.type==='gas'
+     ?`<g class=pin onclick=selectPlace(${j})><rect x=${(x-10).toFixed(1)} y=${(y-10).toFixed(1)} width=20 height=20 rx=4 fill=#111 stroke=${s} stroke-width=${w}></rect><text x=${x.toFixed(1)} y=${(y+4).toFixed(1)} text-anchor=middle font-size=11>⛽</text></g>`
+     :`<g class=pin onclick=selectPlace(${j})><rect x=${(x-9).toFixed(1)} y=${(y-9).toFixed(1)} width=18 height=18 rx=3 transform=rotate(45,${x.toFixed(1)},${y.toFixed(1)}) style=fill:var(--card);stroke:${s} stroke-width=${w}></rect><text x=${x.toFixed(1)} y=${(y+4).toFixed(1)} text-anchor=middle font-size=11>🔧</text></g>`;
+  });
+  mapRes.forEach((m,i)=>{if(!state.layers.mech)return;
+    const a=m.bear*Math.PI/180,r=Math.max(trk&&trk.m.name===m.name?10:24,(trk&&trk.m.name===m.name?trk.rem:m.km)/maxKm*R),x=C+r*Math.sin(a),y=C-r*Math.cos(a),on=i===sel;if(trk&&trk.m.name===m.name)h+='<line x1=160 y1=160 x2='+x.toFixed(1)+' y2='+y.toFixed(1)+' stroke=#2dff7a stroke-width=3 stroke-dasharray=6,4></line>';
+    h+='<g class="pin" onclick="selectPin('+i+')"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(on?16:13)+'" style="fill:'+(m.status==='a'?'var(--ok)':'var(--warn)')+';stroke:'+(on?'var(--ink)':'#fff')+'" stroke-width="'+(on?3:2)+'"/><text x="'+x.toFixed(1)+'" y="'+(y+4).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">'+(i+1)+'</text></g>';
+  });
+  h+='<circle cx="160" cy="160" r="'+(14*uk)+'" fill="#1c7ed6" opacity=".25"/><circle cx="160" cy="160" r="'+(7*uk)+'" fill="#1c7ed6" stroke="#fff" stroke-width="2" style="vector-effect:non-scaling-stroke"/><text x="160" y="'+(160+24*uk)+'" text-anchor="middle" font-size="'+(11*uk)+'" font-weight="700" style="fill:var(--ink)">You</text>';
+  $('map2').innerHTML=h;if(!window.__quiet)drawPlaces();
+  const m=mapRes[sel];
+  $('mapInfo').innerHTML=m?'<b>'+(sel+1)+'. '+m.name+'</b> · '+m.km+' km · ~'+etaOf(m)+' min · <a href="tel:'+m.phone+'">'+fmtPhone(m.phone)+'</a>':(PLACES[selP]?placeInfo(PLACES[selP]):'');
+}
+function selectPin(i){
+  sel=i;selP=-1;drawMap(mapRes);
+  document.querySelectorAll('#list .card').forEach((c,j)=>c.classList.toggle('sel',j===i));
+  const el=$('m'+i);if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+const GAS=[['Highway Fuel Stop',0.8],['City Petrol Station',1.9],['Express Fuel',3.1],['Roadside Pumps',4.4],['Junction Fuels',6.2],['Valley Petrol',9.5],['Bypass Fuel Stop',13],['Long Haul Fuels',18],['Gateway Petrol',24]];
+const REP=[['Kamau Motor Repairs',0.6],['Bright Auto Service',1.7],['Tyre and Wheel Centre',2.5],['Metro Car Clinic',3.8],['Alpha Auto Electric',5.5],['Heritage Garage',7.7],['Summit Auto Works',10.5],['Reliable Motors',16],['Frontier Garage',22]];
+const PLACES=GAS.map(g=>({name:g[0],km:g[1],type:'gas',bear:Math.abs(hash(g[0]+'g'))%360})).concat(REP.map(g=>({name:g[0],km:g[1],type:'shop',bear:Math.abs(hash(g[0]+'r'))%360,phone:'+254700'+String(100000+Math.abs(hash(g[0]))%899999)}))).sort((a,b)=>a.km-b.km);
+const placeInfo=p=>`<b>${p.type==='gas'?'⛽':'🔧'} ${p.name}</b> · ${p.km} km`+(p.phone?` · <a href=tel:${p.phone}>${fmtPhone(p.phone)}</a>`:'');
+function selectPlace(j){selP=j;sel=-1;document.querySelectorAll('#list .card').forEach(c=>c.classList.remove('sel'));drawMap(mapRes);$('mapCard').scrollIntoView({block:'nearest',behavior:'smooth'})}
+function drawLayers(){
+  const L=[['mech','● Mechanics'],['gas','⛽ Gas stations'],['shop','🔧 Repair shops']];
+  $('layers').innerHTML=L.map(l=>`<button type=button aria-pressed=${state.layers[l[0]]} data-layer=${l[0]}>${l[1]}</button>`).join('');
+  document.querySelectorAll('input[data-layer]').forEach(i=>{i.checked=state.layers[i.dataset.layer]});
+}
+function drawPlaces(){
+  if(!state.prob){$('placesCard').style.display='none';return}
+  $('placesCard').style.display='block';
+  const list=PLACES.filter(p=>state.layers[p.type]&&p.km<=state.radius).slice(0,8);
+  $('placesCard').innerHTML='<b>Gas stations and repair shops nearby</b>'+(list.length?list.map(p=>`<div class=pl data-j=${PLACES.indexOf(p)}><span>${p.type==='gas'?'⛽':'🔧'} ${p.name}<br><small>${p.km} km away</small></span>${p.phone?`<a href=tel:${p.phone}>📞 ${fmtPhone(p.phone)}</a>`:'<small>Fuel</small>'}</div>`).join(''):'<p class=note>Nothing in this range. Try a wider radius or turn on a layer.</p>');
+}
+$('layers').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.layers[b.dataset.layer]=!state.layers[b.dataset.layer];drawLayers();drawMap(mapRes)};
+document.querySelectorAll('input[data-layer]').forEach(i=>{i.onchange=()=>{state.layers[i.dataset.layer]=i.checked;drawLayers();drawMap(mapRes)}});
+$('placesCard').onclick=e=>{if(e.target.closest('a'))return;const r=e.target.closest('.pl');if(r)selectPlace(+r.dataset.j)};
+const openMenu=o=>{if(o)showView('menu');$('drawer').classList.toggle('open',o);$('scrim').classList.toggle('open',o)};
+$('menuBtn').onclick=()=>openMenu(true);$('closeMenu').onclick=()=>openMenu(false);$('scrim').onclick=()=>openMenu(false);
+addEventListener('keydown',e=>{if(e.key==='Escape')openMenu(false)});
+function showView(v){$('menuView').style.display=v==='acct'?'none':'';$('acctView').style.display=v==='acct'?'block':'none'}
+$('drawer').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;
+  if(g==='theme'){const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark';return}
+  if(g==='acct'){showView('acct');drawAcct();return}
+  if(g==='back'){showView('menu');return}
+  if(g==='loc'){openMenu(false);permDismissed=false;drawPerm(true);return}
+  openMenu(false);
+  if(g==='share')$('share').click();
+  else if(g==='top')scrollTo({top:0,behavior:'smooth'});
+  else if(g==='map'){const t=$('mapCard');if(t&&t.offsetParent)t.scrollIntoView({behavior:'smooth',block:'start'})}
+};
+const SIM=1.5;let trkTimer=null;
+const fmtPhone=p=>p.slice(0,4)+' '+p.slice(4,7)+' '+p.slice(7,10)+' '+p.slice(10);
+function drawTrack(){
+  const c=$('trackCard');
+  if(!trk){c.style.display='none';return}
+  const m=trk.m;c.style.display='block';
+  c.innerHTML=`<b>📍 Tracking ${m.name}</b><div class=big id=tkDist></div><div class=bar><i id=tkBar></i></div><div class=pr><span>Status</span><b id=tkStat></b></div><div class=pr><span>Arrives in</span><b id=tkEta></b></div><div class=pr><span>Mechanic number</span><b><a href=tel:${m.phone}>${fmtPhone(m.phone)}</a></b></div><div class=pr><span>Started</span><b>${m.km} km away</b></div><div class=row><a class=call href=tel:${m.phone}>📞 Call mechanic</a><button class="btn ghost" id=stopTrk type=button></button></div><p class=note>Demo: the distance is simulated, 1 second equals 1.5 minutes. A live app would use GPS from the mechanic phone.</p>`;
+  $('stopTrk').onclick=()=>{trk=null;clearInterval(trkTimer);drawTrack();drawMap(mapRes)};
+  updateTrack();
+}
+function updateTrack(){
+  if(!trk)return;const m=trk.m,rem=trk.rem,done=rem<=0;
+  $('tkDist').textContent=done?'Arrived':(rem<1?Math.round(rem*1000)+' m':rem.toFixed(1)+' km');
+  $('tkBar').style.width=Math.round((1-rem/trk.start)*100)+'%';
+  $('tkStat').textContent=done?'Mechanic has arrived':rem<0.3?'Arriving now':'On the way';
+  $('tkEta').textContent=done?'0 min':'~'+Math.max(1,Math.round(rem/(m.km/etaOf(m))))+' min';
+  $('stopTrk').textContent=done?'Close':'Stop tracking';
+}
+function tick(){
+  if(!trk)return;
+  const now=Date.now(),dt=(now-trk.last)/1000;trk.last=now;
+  trk.rem=Math.max(0,trk.rem-(trk.m.km/Math.max(1,etaOf(trk.m)))*SIM*dt);
+  if(trk.rem<=0.03){trk.rem=0;clearInterval(trkTimer)}
+  updateTrack();window.__quiet=1;drawMap(mapRes);window.__quiet=0;
+}
+function startTrack(idx){
+  const m=lastRes&&lastRes[idx];if(!m)return;
+  trk={m:m,rem:m.km,start:m.km,last:Date.now()};
+  clearInterval(trkTimer);trkTimer=setInterval(tick,1000);
+  drawTrack();drawMap(mapRes);$('trackCard').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('button.trk');if(b)startTrack(+b.dataset.t)});
+let acct=store.get('acct'),uses=acct?acct.uses||0:0,lastUseT=0,flow=null;
+const normPhone=s=>{const m=String(s).replace(/[\s-]/g,'').match(/^(?:\+?254|0)([17]\d{8})$/);return m?'+254'+m[1]:null};
+const maskPhone=p=>p.slice(0,4)+' '+p[4]+'•• ••• '+p.slice(10);
+function sendCode(){flow.code=String(Math.floor(100000+Math.random()*900000));flow.sentAt=Date.now();flow.tries=0}
+function drawAvatar(){
+  const ph=acct&&acct.photo;
+  [$('menuBtn'),$('avatarBig'),$('avatarMid')].forEach(el=>{if(!el)return;el.style.backgroundImage=ph?'url('+ph+')':'';el.classList.toggle('photo',!!ph);el.textContent=ph?'':'👤'});
+  $('whoName').textContent=acct?'My account':'Guest';
+  $('whoSub').textContent=acct?maskPhone(acct.phone):'Not signed in';
+  $('acctBtn').textContent=acct?'👤 Manage account':'👤 Create account';
+}
+function loadPhoto(f){if(!f||!acct)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);acct.photo=c.toDataURL('image/jpeg',.8);store.set('acct',acct);drawAcct('Profile photo updated.')};im.src=r.result};r.readAsDataURL(f)}
+function drawAcct(msg){
+  const m=msg?'<p class=note>'+msg+'</p>':'';let h;
+  if(flow&&flow.stage==='code'){
+    h=`<b>🔐 Enter the 6-digit code</b><p class=note>Sent to ${maskPhone(flow.phone)}. Demo only: the code is <b>${flow.code}</b>. A real app sends it by SMS.</p><div class=loc><input id=otpIn inputmode=numeric maxlength=6 placeholder=000000 aria-label=Code><button class=btn type=button data-a=verify>Verify</button></div><div class=row><button class="btn ghost" type=button data-a=resend>Resend code</button><button class="btn ghost" type=button data-a=cancel>Cancel</button></div>${m}`;
+  }else if(flow&&flow.stage==='enterNew'){
+    h=`<b>📱 Enter your new number</b><p class=note>The account stays yours, with your usage and discounts. The old number is unlinked once the new one is verified.</p><div class=loc><input id=phoneIn type=tel placeholder=0712345678 aria-label=Phone><button class=btn type=button data-a=sendnew>Send code</button></div><button class="btn ghost" type=button data-a=cancel style=margin-top:8px>Cancel</button>${m}`;
+  }else if(acct){
+    drawDisc();
+    const rows=(acct.repairs||[]).map(r=>`<div class=pr><span>${new Date(r.t).toLocaleDateString()}<br><small>${r.name} · ${r.prob}</small></span><b>${r.fee?'KSh '+r.fee:'-'}</b></div>`).join('')||'<p class=note>No repairs yet. When you call a mechanic through the app, the job appears here.</p>';
+    h=`<div class=prof><span class=avatar id=avatarMid>👤</span><div><b>My account</b><br><small>${maskPhone(acct.phone)}</small></div></div><input type=file id=photoIn accept=image/* hidden><button class="btn ghost" type=button data-a=photo style=width:100%>📷 Change profile photo</button><h4>Promotions</h4><div id=promoBox></div><h4>Recent repairs</h4>${rows}<h4>Account</h4><div class=pr><span>Linked phone</span><b>${maskPhone(acct.phone)}</b></div><div class=pr><span>Calls made</span><b>${uses}</b></div><p class=note>This account is linked to this one phone number. Changing it needs a code sent to your current number, then to the new one.</p><div class=row><button class="btn ghost" type=button data-a=change>Change number</button><button class="btn ghost" type=button data-a=reset>Reset demo data</button></div>${m}`;
+  }else{
+    h=`<b>👤 Create your account</b><p class=note>Sign up with your phone number to unlock discounts. One phone number, one account.</p><div class=loc><input id=phoneIn type=tel placeholder=0712345678 aria-label=Phone><button class=btn type=button data-a=send>Send code</button></div>${m}`;
+  }
+  $('acctCard').innerHTML=h;
+  if(acct&&!flow)$('promoBox').innerHTML=$('discCard').innerHTML;
+  drawAvatar();
+}
+function verifyCode(){
+  const v=$('otpIn').value.trim();
+  if(Date.now()-flow.sentAt>3e5){return drawAcct('That code expired. Tap Resend code.')}
+  if(v!==flow.code){flow.tries++;if(flow.tries>=3){flow=null;return drawAcct('Too many wrong codes. Please start again.')}return drawAcct('Wrong code. '+(3-flow.tries)+' tries left.')}
+  if(flow.kind==='signup'){acct={phone:flow.phone,uses:0}}
+  else if(flow.old){flow={kind:'change',stage:'enterNew'};return drawAcct()}
+  else{acct.phone=flow.phone}
+  store.set('acct',acct);flow=null;uses=acct.uses||0;drawAcct('Your phone number is verified.');drawDisc();if(state.prob)search(true);
+}
+const KEYS={tyre:['tyre','tire','flat','puncture','wheel','burst','spare'],battery:['battery','jump','dead','lights'],overheat:['overheat','hot','smoke','steam','coolant','radiator','temperature','boil'],fuel:['fuel','petrol','diesel','gas','empty','ran out'],start:['start','crank','ignition','click','turn over','stall']};
+function matchProb(t){t=t.toLowerCase();let best=null,n=0;for(const k in KEYS){const c=KEYS[k].filter(w=>t.includes(w)).length;if(c>n){n=c;best=k}}return best}
+function pickProb(k){state.prob=k;[...$('chips').children].forEach((c,i)=>c.setAttribute('aria-pressed',PROBS[i].k===k));search()}
+function probSearch(){const t=$('probIn').value.trim();
+  if(!t){$('probMsg').textContent='Type what is wrong, or tap an option below.';return}
+  const k=matchProb(t);
+  $('probMsg').textContent=k?'Matched to: '+PROBS.find(p=>p.k===k).t:'Not sure what that is, so showing general help. You can also tap an option below.';
+  pickProb(k||'other')}
+// Location permission: check, explain, ask, and react when it changes
+const isNative=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+async function permState(){
+  try{
+    if(isNative&&Capacitor.Plugins.Geolocation){const r=await Capacitor.Plugins.Geolocation.checkPermissions();const v=r.location||r.coarseLocation;return v==='granted'?'granted':v==='denied'?'denied':'prompt'}
+    if(navigator.permissions&&navigator.permissions.query){return (await navigator.permissions.query({name:'geolocation'})).state}
+  }catch(e){}
+  return 'prompt';
+}
+let permDismissed=false;
+async function drawPerm(force){
+  const st=await permState(),c=$('permCard');
+  if(st==='granted'){c.style.display='none';if(force)$('locState').textContent='📍 Location access is on';return st}
+  if(permDismissed&&!force){c.style.display='none';return st}
+  c.style.display='block';
+  c.innerHTML='<button class=x type=button data-p=close aria-label=Dismiss>✕</button>'+(st==='denied'
+   ?`<b>📍 Location is blocked</b><p class=note>Turn it on so we can find mechanics near you. ${isNative?'Open Settings, then Apps, OnTHEwAY, Permissions, Location, and choose Allow while using the app.':'Tap the lock or location icon next to the address bar, set Location to Allow, then try again.'} You can also type where you are below.</p><button class=btn type=button data-p=ask>Try again</button>`
+   :`<b>📍 Allow location</b><p class=note>OnTHEwAY uses your location only to find mechanics, gas stations and repair shops near you, and to share where you are when you ask for help.</p><button class=btn type=button data-p=ask>Enable location</button>`);
+  return st;
+}
+$('permCard').onclick=e=>{const x=e.target.closest('button[data-p]');if(!x)return;if(x.dataset.p==='close'){permDismissed=true;$('permCard').style.display='none'}else $('gps').click()};
+(async()=>{
+  const st=await drawPerm();
+  if(st==='granted'||(isNative&&st==='prompt'))$('gps').click();
+  if(!isNative&&navigator.permissions&&navigator.permissions.query){
+    try{const s=await navigator.permissions.query({name:'geolocation'});s.onchange=async()=>{if(await drawPerm()==='granted')$('gps').click()}}catch(e){}
+  }
+})();
+$('probGo').onclick=probSearch;
+$('probIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();probSearch()}});
+let zoom=1,panX=0,panY=0;
+const cl=v=>Math.max(-1e7,Math.min(1e7,v));
+function setView(){const w=320/zoom,v=(160-w/2+panX).toFixed(1)+' '+(160-w/2+panY).toFixed(1)+' '+w.toFixed(1)+' '+w.toFixed(1);$('map2').setAttribute('viewBox',v)}
+const regional=()=>320/(3300*128/Math.max(state.radius,...mapRes.map(m=>m.km)));
+function redrawQuiet(){window.__quiet=1;drawMap(mapRes);window.__quiet=0}
+function setZoom(z){zoom=Math.min(5,Math.max(regional()*.7,z));panX=0;panY=0;setView();redrawQuiet()}
+function zoomBy(f){zoom=Math.min(5,Math.max(regional()*.7,zoom*f));setView();redrawQuiet()}
+$('zin').onclick=()=>zoomBy(2);$('zout').onclick=()=>zoomBy(.5);
+$('zreg').onclick=()=>setZoom(regional());
+$('zreset').onclick=()=>setZoom(1);
+function attachPan(bg){const ptrs=new Map();let lastD=0;
+  bg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});lastD=0});
+  bg.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+    if(ptrs.size===1){const s=Math.min(bg.clientWidth,bg.clientHeight)/(320/zoom);panX=cl(panX-dx/s);panY=cl(panY-dy/s);setView()}
+    else if(ptrs.size===2){const v=[...ptrs.values()],d=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y);if(lastD)zoomBy(d/lastD);lastD=d}});
+  const end=e=>{ptrs.delete(e.pointerId);lastD=0};
+  bg.addEventListener('pointerup',end);bg.addEventListener('pointercancel',end);bg.addEventListener('pointerleave',end);
+  bg.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1.15:1/1.15)},{passive:false});
+}
+attachPan($('mapBox'));
+$('acctCard').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='send'||a==='sendnew'){const p=normPhone($('phoneIn').value);
+    if(!p)return drawAcct('Enter a valid Kenyan mobile number, for example 0712 345 678.');
+    if(acct&&p===acct.phone)return drawAcct('That is already your number.');
+    flow={kind:a==='send'?'signup':'change',stage:'code',phone:p};sendCode();drawAcct()}
+  else if(a==='change'){flow={kind:'change',stage:'code',phone:acct.phone,old:true};sendCode();drawAcct()}
+  else if(a==='resend'){if(Date.now()-flow.sentAt<3e4)return drawAcct('Wait 30 seconds before asking for a new code.');sendCode();drawAcct('A new code was sent.')}
+  else if(a==='cancel'){flow=null;drawAcct()}
+  else if(a==='verify')verifyCode();
+  else if(a==='photo')$('photoIn').click();
+  else if(a==='reset'){uses=0;acct.uses=0;acct.repairs=[];store.set('acct',acct);$('simUses').value='';refreshAll()}
+};
+$('acctCard').addEventListener('change',e=>{if(e.target.id==='photoIn')loadPhoto(e.target.files[0])});
+drawAcct();
+function countUse(phone){if(Date.now()-lastUseT<3e5)return;lastUseT=Date.now();if(!acct)return;
+  const m=(lastRes||[]).find(x=>x.phone===phone),pl=PLACES.find(x=>x.phone===phone),pr=PROBS.find(x=>x.k===state.prob),f=m?fee(m.km):null;
+  uses++;acct.uses=uses;(acct.repairs=acct.repairs||[]).unshift({t:Date.now(),name:m?m.name:pl?pl.name:phone,prob:pr?pr.t:'General',fee:f});
+  acct.repairs=acct.repairs.slice(0,20);store.set('acct',acct);setTimeout(refreshAll,900)}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^=tel]');if(a&&!/tel:(112|999)$/.test(a.getAttribute('href')))countUse(a.getAttribute('href').slice(4))});
+const refreshAll=()=>{drawDisc();drawAcct();if(state.prob)search(true)};
+$('simHol').onchange=refreshAll;$('simUses').onchange=refreshAll;
+drawDisc();
+drawLayers();
+drawMap(null);
+setZoom(regional());
+// Restore last location
+(function(){netCheck();const s=store.get('loc');if(s){state.loc=s.loc;$('locState').textContent='📍 '+s.label+' (last used)';if(s.loc.text)$('place').value=s.label}})();
+// ---- Hybrid extras: status bar, splash, Android back button, offline cache for the web build ----
+(function(){
+  const C=window.Capacitor,native=!!(C&&C.isNativePlatform&&C.isNativePlatform());
+  if(native){
+    const P=C.Plugins||{};
+    try{P.StatusBar&&P.StatusBar.setStyle({style:'DARK'})}catch(e){}
+    try{P.SplashScreen&&P.SplashScreen.hide()}catch(e){}
+    if(P.App)P.App.addListener('backButton',()=>{
+      if($('drawer').classList.contains('open'))openMenu(false);
+      else P.App.exitApp();
+    });
+  }else if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
